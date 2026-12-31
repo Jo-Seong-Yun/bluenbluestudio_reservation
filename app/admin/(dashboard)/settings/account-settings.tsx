@@ -89,12 +89,12 @@ export function AccountSettings({ email, pendingEmail, change }: Props) {
             ) : (
               <>
                 <label className="block">
-                  새 비밀번호 (12자 이상)
+                  새 비밀번호 (8자 이상)
                   <input
                     name="next"
                     type="password"
                     autoComplete="new-password"
-                    minLength={12}
+                    minLength={8}
                     required
                     className={input}
                   />
@@ -105,7 +105,7 @@ export function AccountSettings({ email, pendingEmail, change }: Props) {
                     name="repeat"
                     type="password"
                     autoComplete="new-password"
-                    minLength={12}
+                    minLength={8}
                     required
                     className={input}
                   />
