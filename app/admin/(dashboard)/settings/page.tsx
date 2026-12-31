@@ -39,13 +39,13 @@ async function changeAccount(_previous: unknown, form: FormData) {
   } else if (
     mode !== "password" ||
     typeof password !== "string" ||
-    password.length < 12 ||
+    password.length < 8 ||
     password === current ||
     password !== form.get("repeat")
   ) {
     return {
       error:
-        "현재와 다른 12자 이상의 새 비밀번호를 두 칸에 동일하게 입력해 주세요.",
+        "현재와 다른 8자 이상의 새 비밀번호를 두 칸에 동일하게 입력해 주세요.",
     };
   }
   const db = await createClient();
