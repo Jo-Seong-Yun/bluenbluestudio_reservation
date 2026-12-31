@@ -285,20 +285,22 @@ export default async function SettingsPage() {
       }
       tools={
         <div className="space-y-6">
-          <div className="min-w-0 overflow-x-auto">
+          <div className="min-w-0">
             <RecordSheetTemplateSection
               initialRows={recordSheetRows}
               optionLabels={pricedOptionLabels}
             />
           </div>
-          <div className="border-t border-border pt-5">
-            <h3 className="text-lg font-bold">기존 예약 동기화</h3>
+          <details className="border-y border-border py-5">
+            <summary className="cursor-pointer font-medium">
+              구글 시트·캘린더 연동
+            </summary>
             <p className="mt-1 text-sm text-muted">
               누락된 예약이 있을 때 필요한 서비스만 실행하세요.
             </p>
             <GoogleSheetsBackfillSection />
             <GoogleCalendarBackfillSection />
-          </div>
+          </details>
         </div>
       }
       initial={{

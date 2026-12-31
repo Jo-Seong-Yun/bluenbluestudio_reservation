@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUp, ArrowDown, Trash2, SlidersHorizontal } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button, inputClass } from "@/components/ui";
 import { useReportPending } from "@/components/pending-overlay";
@@ -36,7 +37,9 @@ export function RecordSheetTemplateSection({
 
   function updateRow(index: number, patch: Record<string, unknown>) {
     setRows((prev) =>
-      prev.map((r, i) => (i === index ? ({ ...r, ...patch } as RecordSheetRow) : r)),
+      prev.map((r, i) =>
+        i === index ? ({ ...r, ...patch } as RecordSheetRow) : r,
+      ),
     );
     setJustSaved(false);
   }
@@ -50,7 +53,12 @@ export function RecordSheetTemplateSection({
     } else if (type === "note") {
       row = { id: newRowId(), type: "note", text: "", align: "left" };
     } else {
-      row = { id: newRowId(), type: "field", label: "", tag: FIXED_TAG_CATALOG[0].key };
+      row = {
+        id: newRowId(),
+        type: "field",
+        label: "",
+        tag: FIXED_TAG_CATALOG[0].key,
+      };
     }
     setRows((prev) => [...prev, row]);
     setJustSaved(false);
@@ -87,17 +95,20 @@ export function RecordSheetTemplateSection({
   }
 
   return (
-    <section className="space-y-4">
+    <section className="record-editor space-y-4">
       <div>
         <h2 className="font-bold">촬영 기록표 양식</h2>
         <p className="text-muted mt-1 text-xs">
-          예약 상세의 &quot;기록표 생성&quot;으로 여는 인쇄용 서식의 항목과
-          순서를 직접 편집합니다. 값 칸은 예약 정보(성명, 옵션 등)로
-          자동으로 채워집니다.
+          예약 상세에서 출력할 기록표를 편집합니다. 값 칸은 예약 정보(성명, 옵션
+          등)로 자동으로 채워집니다.
         </p>
       </div>
 
-      <div className="space-y-2">
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <h3>항목</h3>
+        <AddRowBar onAdd={addRow} />
+      </div>
+      <div>
         {rows.map((row, index) => (
           <RowEditor
             key={row.id}
@@ -112,22 +123,22 @@ export function RecordSheetTemplateSection({
           />
         ))}
         {rows.length === 0 ? (
-          <p className="text-muted text-sm">행이 없습니다. 아래에서 추가해 주시기 바랍니다.</p>
+          <p className="text-muted text-sm">
+            행이 없습니다. 아래에서 추가해 주시기 바랍니다.
+          </p>
         ) : null}
       </div>
-
-      <AddRowBar onAdd={addRow} />
 
       {error ? (
         <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
       ) : null}
 
-      <div className="flex gap-2 pt-1">
+      <div className="settings-actions flex-row-reverse">
         <Button type="button" onClick={handleSave} disabled={isPending}>
-          {isPending ? "저장 중…" : justSaved ? "저장됨" : "양식 저장"}
+          {isPending ? "저장 중…" : justSaved ? "저장됨" : "변경사항 저장"}
         </Button>
         <Button type="button" variant="ghost" onClick={resetToDefault}>
-          기본 양식으로 되돌리기
+          기본값 복원
         </Button>
       </div>
     </section>
@@ -137,22 +148,23 @@ export function RecordSheetTemplateSection({
 function AddRowBar({ onAdd }: { onAdd: (type: RecordSheetRowType) => void }) {
   const [type, setType] = useState<RecordSheetRowType>("field");
   return (
-    <div className="border-border flex items-center gap-2 border-t pt-3">
+    <div className="flex items-center gap-2">
       <select
+        aria-label="추가할 항목 유형"
         value={type}
         onChange={(e) => setType(e.target.value as RecordSheetRowType)}
         className={`${inputClass} w-auto`}
       >
-        {(Object.keys(RECORD_SHEET_ROW_TYPE_LABELS) as RecordSheetRowType[]).map(
-          (t) => (
-            <option key={t} value={t}>
-              {RECORD_SHEET_ROW_TYPE_LABELS[t]}
-            </option>
-          ),
-        )}
+        {(
+          Object.keys(RECORD_SHEET_ROW_TYPE_LABELS) as RecordSheetRowType[]
+        ).map((t) => (
+          <option key={t} value={t}>
+            {RECORD_SHEET_ROW_TYPE_LABELS[t]}
+          </option>
+        ))}
       </select>
       <Button type="button" variant="ghost" onClick={() => onAdd(type)}>
-        + 행 추가
+        + 항목 추가
       </Button>
     </div>
   );
@@ -215,13 +227,27 @@ function RowEditor({
   onMoveUp: () => void;
   onMoveDown: () => void;
 }) {
+  const [more, setMore] = useState(false);
   return (
-    <div className="border-border bg-surface-subtle rounded-lg border p-3">
-      <div className="mb-2 flex items-center justify-between">
+    <div className="record-row" data-row={row.type}>
+      <div className="record-controls">
         <span className="text-muted text-xs font-medium">
-          {RECORD_SHEET_ROW_TYPE_LABELS[row.type]}
+          {row.type === "field"
+            ? index + 1
+            : RECORD_SHEET_ROW_TYPE_LABELS[row.type]}
         </span>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex items-center">
+          {row.type === "field" && (
+            <button
+              type="button"
+              aria-label="추가 항목 설정"
+              title="보조 설명, 두 번째 값, 정렬"
+              aria-expanded={more}
+              onClick={() => setMore(!more)}
+            >
+              <SlidersHorizontal size={15} />
+            </button>
+          )}
           <button
             type="button"
             onClick={onMoveUp}
@@ -229,7 +255,7 @@ function RowEditor({
             aria-label="위로 이동"
             className="text-muted hover:text-foreground disabled:opacity-25"
           >
-            ↑
+            <ArrowUp size={15} />
           </button>
           <button
             type="button"
@@ -238,7 +264,7 @@ function RowEditor({
             aria-label="아래로 이동"
             className="text-muted hover:text-foreground disabled:opacity-25"
           >
-            ↓
+            <ArrowDown size={15} />
           </button>
           <button
             type="button"
@@ -246,7 +272,7 @@ function RowEditor({
             aria-label="행 삭제"
             className="text-muted hover:text-foreground"
           >
-            ×
+            <Trash2 size={15} />
           </button>
         </div>
       </div>
@@ -297,92 +323,100 @@ function RowEditor({
       ) : null}
 
       {row.type === "field" ? (
-        <div className="space-y-2">
-          <div className="flex gap-2">
-            <input
-              value={row.label}
-              onChange={(e) => onChange({ label: e.target.value })}
-              placeholder="라벨"
-              className={`${inputClass} min-w-0`}
-            />
-            <input
-              value={row.sublabel ?? ""}
-              onChange={(e) =>
-                onChange({ sublabel: e.target.value || undefined })
-              }
-              placeholder="보조 설명 (선택)"
-              className={`${inputClass} min-w-0`}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted w-10 shrink-0 text-xs">값</span>
-            <TagSelect
-              value={row.tag}
-              onChange={(tag) => onChange({ tag })}
-              optionLabels={optionLabels}
-            />
-            <input
-              value={row.prefix ?? ""}
-              onChange={(e) =>
-                onChange({ prefix: e.target.value || undefined })
-              }
-              placeholder="앞에 붙일 글자(₩ 등)"
-              className={`${inputClass} w-32`}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-muted w-10 shrink-0 text-xs">값2</span>
-            <TagSelect
-              value={row.tag2 ?? ""}
-              onChange={(tag) => onChange({ tag2: tag || undefined })}
-              optionLabels={optionLabels}
-              allowEmpty
-            />
-            <input
-              value={row.prefix2 ?? ""}
-              onChange={(e) =>
-                onChange({ prefix2: e.target.value || undefined })
-              }
-              placeholder="앞에 붙일 글자(₩ 등)"
-              className={`${inputClass} w-32`}
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <label className="flex items-center gap-1.5">
-              <span>뒤에 붙일 글자</span>
+        <div className="min-w-0">
+          <div className="record-fields">
+            <label>
+              항목명
               <input
+                className={inputClass}
+                value={row.label}
+                onChange={(e) => onChange({ label: e.target.value })}
+              />
+            </label>
+            <label>
+              값
+              <TagSelect
+                value={row.tag}
+                onChange={(tag) => onChange({ tag })}
+                optionLabels={optionLabels}
+              />
+            </label>
+            <label>
+              앞에 붙일 글자
+              <input
+                className={inputClass}
+                placeholder="—"
+                value={row.prefix ?? ""}
+                onChange={(e) =>
+                  onChange({ prefix: e.target.value || undefined })
+                }
+              />
+            </label>
+            <label>
+              뒤에 붙일 글자
+              <input
+                className={inputClass}
+                placeholder="—"
                 value={row.suffix ?? ""}
                 onChange={(e) =>
                   onChange({ suffix: e.target.value || undefined })
                 }
-                placeholder="이내 등"
-                className={`${inputClass} w-24`}
               />
-            </label>
-            <label className="flex items-center gap-1.5">
-              <span>정렬</span>
-              <select
-                value={row.align ?? "center"}
-                onChange={(e) => onChange({ align: e.target.value })}
-                className={`${inputClass} w-auto`}
-              >
-                <option value="left">왼쪽</option>
-                <option value="center">가운데</option>
-                <option value="right">오른쪽</option>
-              </select>
-            </label>
-            <label className="flex items-center gap-1.5">
-              <input
-                type="checkbox"
-                checked={Boolean(row.wideLabel)}
-                onChange={(e) => onChange({ wideLabel: e.target.checked })}
-              />
-              라벨을 넓게(값은 좁게)
             </label>
           </div>
+          {more && (
+            <div className="record-fields mt-3">
+              <label>
+                보조 설명
+                <input
+                  className={inputClass}
+                  value={row.sublabel ?? ""}
+                  onChange={(e) =>
+                    onChange({ sublabel: e.target.value || undefined })
+                  }
+                />
+              </label>
+              <label>
+                두 번째 값
+                <TagSelect
+                  value={row.tag2 ?? ""}
+                  allowEmpty
+                  optionLabels={optionLabels}
+                  onChange={(tag) => onChange({ tag2: tag || undefined })}
+                />
+              </label>
+              <label>
+                두 번째 값 앞 글자
+                <input
+                  className={inputClass}
+                  value={row.prefix2 ?? ""}
+                  onChange={(e) =>
+                    onChange({ prefix2: e.target.value || undefined })
+                  }
+                />
+              </label>
+              <label className="flex flex-wrap items-center gap-1.5">
+                <span>정렬</span>
+                <select
+                  value={row.align ?? "center"}
+                  onChange={(e) => onChange({ align: e.target.value })}
+                  className={`${inputClass} w-auto`}
+                >
+                  <option value="left">왼쪽</option>
+                  <option value="center">가운데</option>
+                  <option value="right">오른쪽</option>
+                </select>
+              </label>
+              <label className="flex flex-wrap items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(row.wideLabel)}
+                  onChange={(e) => onChange({ wideLabel: e.target.checked })}
+                />
+                라벨을 넓게(값은 좁게)
+              </label>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

@@ -1,13 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  CalendarDays,
-  House,
-  Wallet,
-  Mail,
-  FolderSync,
-  UserRound,
-} from "lucide-react";
+
 import { Button, ErrorText, Field, inputClass } from "@/components/ui";
 import { useReportPending } from "@/components/pending-overlay";
 import { ReservationSuccessPreview } from "./reservation-success-preview";
@@ -32,20 +25,12 @@ export type SettingsFormValues = {
   brandColor: string;
 };
 const sections = [
-  ["예약 규칙", "예약 가능 기간과 취소 기한을 정합니다.", CalendarDays],
-  ["고객 화면", "첫 화면과 상품 목록, 문의 버튼을 관리합니다.", House],
-  [
-    "예약금·완료",
-    "예약 확정 방식과 신청 직후의 안내를 함께 설정합니다.",
-    Wallet,
-  ],
-  ["알림·이메일", "관리자 수신처와 발송 메일의 디자인을 관리합니다.", Mail],
-  [
-    "기록·연동",
-    "촬영 기록표와 외부 서비스 반영 작업을 관리합니다.",
-    FolderSync,
-  ],
-  ["관리자 계정", "로그인 이메일과 비밀번호를 변경합니다.", UserRound],
+  ["예약 규칙", "예약 가능 기간과 취소 기한을 정합니다."],
+  ["고객 화면", "첫 화면과 상품 목록, 문의 버튼을 관리합니다."],
+  ["예약금·완료", "예약 확정 방식과 신청 직후의 안내를 함께 설정합니다."],
+  ["알림·이메일", "관리자 수신처와 발송 메일의 디자인을 관리합니다."],
+  ["기록·연동", "촬영 기록표와 외부 서비스 반영 작업을 관리합니다."],
+  ["관리자 계정", "로그인 이메일과 비밀번호를 변경합니다."],
 ] as const;
 type Props = {
   initial: SettingsFormValues;
@@ -118,7 +103,7 @@ export function SettingsWorkspace({ initial, account, tools, save }: Props) {
           <fieldset disabled={pending} className="min-w-0 space-y-6">
             {body}
           </fieldset>
-          <div className="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+          <div className="settings-actions">
             <div role="status" className="text-sm text-muted">
               {error ? (
                 <ErrorText>{error}</ErrorText>
@@ -138,7 +123,7 @@ export function SettingsWorkspace({ initial, account, tools, save }: Props) {
     );
   }
   return (
-    <div className="mx-auto max-w-6xl pb-12">
+    <div className="studio-settings pb-6">
       <header className="mb-6 flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold tracking-tight">설정</h1>
         {dirty.length > 0 && (
@@ -147,42 +132,42 @@ export function SettingsWorkspace({ initial, account, tools, save }: Props) {
           </span>
         )}
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <nav
-          aria-label="설정 메뉴"
-          className="grid grid-cols-3 gap-1 rounded-2xl bg-surface-subtle p-1.5 lg:sticky lg:top-20 lg:grid-cols-1"
-        >
-          {sections.map(([title, , Icon], i) => (
+      <div className="min-w-0">
+        <nav aria-label="설정 메뉴" className="settings-tabs">
+          {sections.map(([title], i) => (
             <button
               type="button"
               key={title}
               aria-pressed={i === active}
               disabled={pending || logoUploading}
-              onClick={() => {
+              onClick={(e) => {
+                const bar = e.currentTarget.parentElement!;
+                bar.scrollTo({
+                  left:
+                    e.currentTarget.offsetLeft -
+                    (bar.clientWidth - e.currentTarget.offsetWidth) / 2,
+                  behavior: "auto",
+                });
+                if (bar.getBoundingClientRect().top <= 65)
+                  bar.parentElement?.scrollIntoView({ block: "start" });
                 A(i);
                 M("");
                 E("");
               }}
-              className={
-                "relative flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 py-3 text-xs font-semibold sm:text-sm lg:flex-row lg:justify-start lg:gap-3 lg:px-4 " +
-                (active === i
-                  ? "bg-brand text-white shadow-sm"
-                  : "text-muted hover:bg-surface")
-              }
+              className="relative"
             >
-              <Icon size={17} />
               {title}
               {dirty.includes(i) && (
                 <span
                   aria-label="저장 전"
-                  className="absolute right-2 top-2 size-2 rounded-full bg-amber-400"
+                  className="absolute right-0 top-2 size-2 rounded-full bg-amber-400"
                 />
               )}
             </button>
           ))}
         </nav>
-        <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-6">
-          <div className="mb-5 border-b border-border pb-5">
+        <div className="min-w-0 pt-7">
+          <div hidden={active === 4 || active === 5} className="mb-6">
             <h2 className="text-xl font-bold">{sections[active][0]}</h2>
             <p className="mt-1 text-sm text-muted">{sections[active][1]}</p>
           </div>

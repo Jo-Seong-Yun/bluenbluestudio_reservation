@@ -25,22 +25,22 @@ const GROUPS = [
   {
     label: "스튜디오 운영",
     items: [
-      { href: "/admin/reservations", label: "예약관리", icon: CalendarDays },
+      { href: "/admin/reservations", label: "예약 관리", icon: CalendarDays },
       {
         href: "/admin/reservation-history",
-        label: "예약내역",
+        label: "예약 내역",
         icon: ListOrdered,
       },
-      { href: "/admin/customers", label: "고객DB", icon: Users },
-      { href: "/admin/revenue", label: "매출관리", icon: Wallet },
+      { href: "/admin/customers", label: "고객 관리", icon: Users },
+      { href: "/admin/revenue", label: "매출 관리", icon: Wallet },
       { href: "/admin/analytics", label: "통계", icon: ChartNoAxesCombined },
     ],
   },
   {
     label: "사이트 관리",
     items: [
-      { href: "/admin/products", label: "상품관리", icon: Package },
-      { href: "/admin/schedule", label: "스케줄관리", icon: Clock3 },
+      { href: "/admin/products", label: "상품 관리", icon: Package },
+      { href: "/admin/schedule", label: "일정 관리", icon: Clock3 },
       { href: "/admin/design", label: "디자인", icon: Palette },
       { href: "/admin/emails", label: "이메일", icon: Mail },
       { href: "/admin/settings", label: "설정", icon: Settings },
@@ -69,12 +69,7 @@ export function AdminWorkspace({
           className="admin-brand"
           onClick={() => drawer.current?.close()}
         >
-          <span
-            className="admin-brand-mark"
-            role="img"
-            aria-label="푸르른 스튜디오"
-          />
-          <span>관리자 페이지</span>
+          푸르른 스튜디오 <span aria-hidden="true" className="studio-dot" />
         </Link>
         <nav
           aria-label={mobile ? "모바일 관리자 메뉴" : "관리자 메뉴"}
@@ -91,7 +86,7 @@ export function AdminWorkspace({
                   onClick={() => drawer.current?.close()}
                   className="admin-nav-link"
                 >
-                  <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+                  <Icon size={17} strokeWidth={1.45} aria-hidden="true" />
                   <span>{label}</span>
                 </Link>
               ))}
@@ -99,10 +94,6 @@ export function AdminWorkspace({
           ))}
         </nav>
         <div className="admin-sidebar-footer">
-          <span className="admin-studio-label">
-            <span aria-hidden="true" />
-            푸르른 스튜디오
-          </span>
           <form action={signOutAction}>
             <button type="submit" className="admin-logout">
               <LogOut size={16} aria-hidden="true" />
@@ -115,7 +106,7 @@ export function AdminWorkspace({
   }
 
   return (
-    <div className="admin-workspace">
+    <div className="admin-workspace" data-menu={active?.href.split("/").pop()}>
       <aside className="admin-sidebar">{navigation()}</aside>
       <dialog
         ref={drawer}

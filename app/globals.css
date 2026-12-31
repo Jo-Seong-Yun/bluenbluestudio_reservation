@@ -739,3 +739,99 @@ dialog[open] {
     background: white;
   }
 }
+
+
+/* Dashboard only. Keep customer pages and printable records independent. */
+@media screen {
+ .admin-workspace {
+  --background:#fff;--surface-subtle:#f7f9fc;--foreground:#192531;
+  --muted:#607082;--border:#e4eaf0;--brand:#246dc6;--brand-hover:#195ba9;--accent:var(--brand);
+  letter-spacing:-.012em;
+ }
+ .admin-workspace :is(.admin-sidebar,.admin-mobile-drawer){background:#f8fafc}
+ .admin-workspace .admin-brand{flex-direction:row;align-items:center;font-size:16px;font-weight:600;letter-spacing:-.04em;padding:26px 23px 24px}
+ .admin-brand .studio-dot{width:6px;height:6px;background:#67aff3;border-radius:50%}
+ .admin-navigation{gap:10px;padding:4px 10px 24px}
+ .admin-navigation .admin-nav-group{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .admin-nav-link{color:#384758;min-height:43px;padding:11px 15px;font-size:14px;letter-spacing:-.02em}
+ .admin-nav-link[aria-current="page"]{color:#1365bb;background:#eaf4ff;font-weight:500}
+ .admin-sidebar-footer .admin-logout{margin:0;font-size:13px}
+ .admin-workspace .admin-workspace-label{display:none}
+ .admin-workspace .admin-topbar{border-color:var(--border)}
+ .admin-main :is(.font-bold,.font-semibold,.font-extrabold){font-weight:550}
+ .admin-main :is(h1,h2,h3){letter-spacing:-.03em;font-weight:600}
+ .admin-main h1{font-size:22px}
+ .admin-main :is(.shadow-sm,.shadow-md,.shadow-xs){box-shadow:none}
+ .admin-main :is(section,article,div):is(.rounded-2xl,.rounded-xl){border-radius:8px}
+ .admin-main [data-ui=button]{font-weight:500;box-shadow:none;font-size:14px;letter-spacing:-.01em}
+ .admin-workspace table thead,.admin-workspace table thead th{background:#fafbfd}
+ .admin-workspace table th{font-weight:500;color:#536477}
+ .admin-main .admin-summary{border-inline:0;border-radius:0}
+ .admin-main .admin-summary dd{font-weight:500;font-size:21px}
+ .admin-workspace .studio5{background:white;padding:0;--c:var(--brand)}
+ .admin-workspace .studio5 article{border-radius:8px;padding:18px}
+ .admin-workspace .studio5 .cards button{background:#fafcff;color:var(--foreground);border:1px solid var(--border)}
+ .admin-workspace .studio5 .cards button[aria-pressed=true]{color:var(--brand);border-color:#9fc4e9;background:#f2f8ff}
+ .admin-workspace .studio5 .cards button small{color:var(--muted)}
+ .admin-workspace .studio5 .cards strong{font-size:clamp(20px,2vw,26px);font-weight:550}
+ .admin-workspace .studio5 nav{background:white;top:64px;z-index:5}
+ .admin-workspace .studio5 nav button,.admin-workspace .admin-status-tabs button,.settings-tabs button{
+ background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:#435368;font-size:14px;font-weight:400;padding:13px 15px;cursor:pointer}
+ .admin-workspace .studio5 nav button[aria-pressed=true],.admin-workspace .admin-status-tabs button[aria-pressed=true],.settings-tabs button[aria-pressed=true]{
+ color:#1065c5;border-color:currentColor;font-weight:550;background:transparent}
+ .admin-main .studio5 nav,.admin-status-tabs,.settings-tabs{border-bottom:1px solid var(--border)}
+ .studio-settings>div{scroll-margin-top:64px}
+ .settings-tabs{position:sticky;top:64px;z-index:12;display:flex;gap:clamp(10px,2vw,36px);background:white;overflow-x:auto;scrollbar-width:thin;overscroll-behavior-x:contain}
+ .settings-tabs button{flex:none;white-space:nowrap}
+ .settings-tabs button:hover,.record-controls button:hover,.record-controls [aria-expanded=true]{color:var(--brand);background:#f5faff}
+ .studio-settings h2{font-size:17px}
+ .studio-settings h3{font-size:15px}
+ .studio-settings .settings-actions{position:sticky;bottom:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid var(--border);padding:14px 0 max(14px,env(safe-area-inset-bottom));background:#fff}
+ .studio-settings :is(input:not([type=checkbox],[type=radio],[type=file]),textarea,select){min-width:0;max-width:100%;border-radius:4px}
+ .record-row{display:grid;grid-template-columns:minmax(0,1fr) 156px;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--border)}
+ .record-controls{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+ .record-controls button{display:grid;place-items:center;min-height:36px;width:30px;color:var(--muted);cursor:pointer}
+ .record-controls button[aria-label="행 삭제"]:hover{color:#b91c1c}
+ .record-controls button:disabled{opacity:.25;cursor:default}
+ .record-fields{display:grid;grid-template-columns:1fr 1.24fr 1fr 1fr;gap:12px}
+ .record-fields label{min-width:0;font-size:12px;color:var(--muted)}
+ .record-editor :is(input:not([type=checkbox]),select){width:100%;color:var(--foreground);border:1px solid transparent;border-bottom-color:var(--border);padding:8px 4px;border-radius:0;font-weight:400}
+ .record-editor :is(input,select):hover{background:#f8fbff}
+ .record-editor :is(input,select):focus{border-bottom-color:var(--brand)}
+ .record-editor :is(label,div){min-width:0}
+ .record-editor>div>select{width:auto}
+ .record-editor .settings-actions{justify-content:flex-start}
+ .admin-workspace[data-menu="settings"] .admin-main{padding-bottom:0}
+}
+@media screen and (min-width:64rem){
+ .admin-main{padding:34px clamp(24px,3vw,54px) 44px}
+ .admin-workspace[data-menu="settings"] .admin-topbar{display:none}
+ .settings-tabs{top:0}
+ .studio-settings>div{scroll-margin-top:0}
+ .studio-settings :is(input,textarea,select){font-size:14px}
+ .admin-workspace[data-menu="settings"] .admin-main{padding-top:46px}
+}
+@media screen and (max-width:63.99rem){
+ .record-row{grid-template-columns:minmax(0,1fr);gap:6px}
+ .record-controls{grid-column:1}
+ .record-controls button{width:40px;height:40px}
+ .record-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .settings-tabs{gap:4px;scrollbar-width:none}
+ .settings-tabs button{padding:14px 11px}
+ .admin-workspace .studio5 nav{display:flex;flex-wrap:nowrap;overflow-x:auto}
+ .admin-workspace .studio5 nav button{flex:none;white-space:nowrap;padding-inline:10px}
+ .admin-workspace .studio5 .cards button{padding:12px}
+ .admin-main :is(input,textarea,select):not([type=checkbox],[type=radio]){font-size:16px}
+}
+@media screen {
+ .admin-workspace .record-editor [aria-label="추가할 항목 유형"]{width:auto;max-width:145px;font-size:13px}
+ .admin-workspace .record-editor [aria-label="추가할 항목 유형"]+button{padding-inline:6px;white-space:nowrap;color:var(--brand);border:none;flex:none}
+ .record-row[data-row=field]>.min-w-0>.record-fields:first-child label{display:flex;flex-direction:column;gap:3px}
+ .admin-workspace .record-editor .record-row .record-fields :is(input:not([type=checkbox]),select){width:100%;border-bottom-color:transparent}
+ .record-row:focus-within{background:#fbfdff}
+ .studio-settings .record-controls [aria-expanded=true]{background:#e8f3ff}
+}
+@media screen and (min-width:64rem){
+ .record-row[data-row=field]+.record-row[data-row=field]>.min-w-0>.record-fields:first-child label{font-size:0;gap:0}
+ .record-row[data-row=field]{padding-block:7px}
+}
