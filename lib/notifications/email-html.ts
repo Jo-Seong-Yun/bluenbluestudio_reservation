@@ -69,6 +69,20 @@ type EmailShellOptions = {
 };
 
 const SAFE_HEX = /^#[0-9a-fA-F]{6}$/;
+function destination(value: string): string {
+  try {
+    const url = new URL(value);
+    if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) return "";
+    const host = escapeHtml(url.host);
+    if (/^\/admin(?:\/|$)/.test(url.pathname)) return "관리자 전용 · " + host;
+    if (url.pathname === "/booking/lookup") return "예약 조회 · " + host;
+    if (url.hostname === "open.kakao.com") return "카카오톡 오픈채팅 · " + host;
+    return "이동할 사이트 · " + host;
+  } catch {
+    return "";
+  }
+}
+
 const SAFE_URL = /^https?:\/\//;
 
 /**
@@ -139,7 +153,7 @@ export function finalizeEmailHtml(html: string, options?: EmailShellOptions): st
   // 분할해 각 버튼이 셀 너비를 꽉 채우도록(가로길이 유동) 한다 —
   // 글자 길이에 맞춰 제각각 좁아지는 대신 버튼끼리 폭이 맞춰진다.
   const validCtas = (options?.ctas ?? [])
-    .filter((c): c is CtaButton => Boolean(c.text && c.url && SAFE_URL.test(c.url)))
+    .filter((c): c is CtaButton => Boolean(c.text && c.url && destination(c.url)))
     .slice(0, 3);
 
   let ctaBlock = "";
@@ -162,9 +176,10 @@ export function finalizeEmailHtml(html: string, options?: EmailShellOptions): st
         (c) =>
           `<td class="cta-td" align="center" width="${cellWidthPct}%" style="padding:4px;width:${cellWidthPct}%;">` +
           `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">` +
-          `<tr><td align="center" bgcolor="${btnColor}" style="background-color:${btnColor};border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.12);">` +
-          `<a href="${escapeHtml(c.url)}" target="_blank" class="cta-btn" style="display:block;width:100%;box-sizing:border-box;color:#ffffff;font-family:${EMAIL_FONT_STACK};padding:12px 10px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.3;text-align:center;">${escapeHtml(c.text)}</a>` +
+          `<tr><td align="center" bgcolor="${btnColor}" style="background-color:${btnColor};border-radius:8px;">` +
+          `<a href="${escapeHtml(c.url)}" target="_blank" style="display:block;width:100%;box-sizing:border-box;color:#ffffff;font-family:${EMAIL_FONT_STACK};padding:12px 10px;text-decoration:none;font-size:15px;font-weight:600;line-height:1.3;text-align:center;">${escapeHtml(c.text)}</a>` +
           `</td></tr></table>` +
+          `<div style="font-size:12px;line-height:1.5;color:#556274;text-align:center;overflow-wrap:anywhere;margin-top:6px;">${destination(c.url)}</div>` +
           `</td>`,
       )
       .join("");
@@ -202,37 +217,31 @@ function wrapInEmailShell(content: string, options?: EmailShellOptions): string 
   // 좁아져 글자가 두 줄로 꺾인다 — 모바일에서는 폭을 100%로 넓혀
   // 칸마다 충분한 너비를 준다(2개는 반반, 3개는 세로 쌓기라 각각 100%).
   const ctaStyle = options?.ctas?.length
-    ? `<style>.cta-btn{transition:opacity .15s,transform .15s,box-shadow .15s}.cta-btn:hover{opacity:.88;transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.18)!important}@media only screen and (max-width:480px){.cta-table{width:100%!important}.cta-stack .cta-td{display:block!important;width:100%!important}}</style>`
+    ? `<style>@media only screen and (max-width:480px){.cta-table{width:100%!important}.cta-stack .cta-td{display:block!important;width:100%!important}}</style>`
     : "";
-  // 대부분의 메일 앱은 <link>로 외부 폰트를 못(안) 불러오지만, 관리자
-  // 화면의 "미리보기"는 이 HTML을 그대로 iframe에 넣어 일반 브라우저로
-  // 보여주므로 여기서라도 불러와야 에디터에서 고른 본고딕/나눔고딕/
-  // 나눔명조가 미리보기에도 실제로 적용된다.
-  const fontLink =
-    '<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">' +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap">';
   return `<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">${fontLink}${ctaStyle}</head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">${ctaStyle}</head>
 <body style="margin:0;padding:0;background-color:#f4f6f8;-webkit-text-size-adjust:100%;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f4f6f8;">
-<tr><td align="center" style="padding:28px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
+<div style="padding:28px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e5e7eb;border-radius:14px;overflow:hidden;">
 <tr><td style="padding:20px 28px;border-bottom:1px solid #eef1f4;font-family:${EMAIL_FONT_STACK};">
 ${headerContent}
 </td></tr>
 <tr><td style="padding:28px;">${content}</td></tr>
-<tr><td style="padding:16px 28px 22px;border-top:1px solid #eef1f4;font-family:${EMAIL_FONT_STACK};font-size:12px;line-height:1.6;color:#9ca3af;">
-${SITE.name} · ${SITE.nameEn}<br>본 메일은 예약 안내를 위해 발송되었습니다. 수신을 원치 않으시면 스튜디오에 직접 문의해 주세요.<br>수집된 개인정보는 예약 서비스 제공 목적으로만 사용되며 제3자에게 제공되지 않습니다.
+<tr><td style="padding:16px 28px 22px;border-top:1px solid #eef1f4;font-family:${EMAIL_FONT_STACK};font-size:12px;line-height:1.6;color:#596576;">
+발신자 · ${SITE.name} (${SITE.nameEn})<br>문의나 수신 중단 요청은 이 메일에 답장해 주세요.<br>수집된 개인정보는 예약 서비스 제공 목적으로만 사용되며 제3자에게 제공되지 않습니다.
 </td></tr>
 </table>
-</td></tr>
-</table>
+</div>
 </body></html>`;
 }
 
 /** HTML을 못 여는 메일 앱용 평문 대체본. */
 export function htmlToPlainText(html: string): string {
   return html
+    .replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, "")
+    .replace(/<a\b[^>]*\bhref="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi,
+      (_, href: string, label: string) => label + "\n" + href + "\n")
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/(p|h[1-6]|li|div|blockquote)>/gi, "\n")
     .replace(/<li[^>]*>/gi, "- ")
